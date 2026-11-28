@@ -103,6 +103,7 @@ abstract class MyViewPagerFragment<Binding : MyViewPagerFragment.InnerBinding>(c
         }
 
         context.updateTextColors(innerBinding.fragmentWrapper.parent as ViewGroup)
+        (this as? ContactsFragment)?.updateOneUiHeaderColors()
         innerBinding.fragmentFastscroller?.updateColors(adjustedPrimaryColor)
         innerBinding.fragmentPlaceholder2.setTextColor(adjustedPrimaryColor)
 

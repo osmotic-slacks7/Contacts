@@ -38,6 +38,7 @@ import org.fossify.contacts.extensions.ToneRole
 import org.fossify.contacts.extensions.getToneColor
 import org.fossify.contacts.fragments.ContactsFragment
 import org.fossify.contacts.fragments.FavoritesFragment
+import org.fossify.contacts.fragments.GroupsFragment
 import org.fossify.contacts.fragments.MyViewPagerFragment
 import org.fossify.contacts.helpers.ALL_TABS_MASK
 import org.fossify.contacts.helpers.tabsList
@@ -69,6 +70,7 @@ class MainActivity : SimpleActivity(), RefreshContactsListener {
             padBottomImeAndSystem = listOf(binding.mainTabsHolder),
         )
         storeStateVariables()
+        binding.viewPager.swipeEnabled = !useOneUiHome()
         setupTabs()
         checkContactPermissions()
         checkWhatsNewDialog()
@@ -170,8 +172,25 @@ class MainActivity : SimpleActivity(), RefreshContactsListener {
         return if (binding.mainMenu.isSearchOpen) {
             binding.mainMenu.closeSearch()
             true
+        } else if (useOneUiHome() && binding.viewPager.currentItem != 0) {
+            binding.viewPager.currentItem = 0
+            true
         } else {
             false
+        }
+    }
+
+    /**
+     * Samsung One UI style home: Favourites and Groups live at the top of the contacts list, so the bottom bar is hidden.
+     * Only when the contacts tab is shown, since it is the page everything else is reached from.
+     */
+    private fun useOneUiHome() = config.showTabs and TAB_CONTACTS != 0
+
+    /** Opens the groups page from the "Groups" row of the contacts list. Back returns to the list. */
+    fun openGroupsTab() {
+        val index = tabsList.filter { config.showTabs and it != 0 }.indexOf(TAB_GROUPS)
+        if (index >= 0) {
+            binding.viewPager.currentItem = index
         }
     }
 
@@ -210,7 +229,7 @@ class MainActivity : SimpleActivity(), RefreshContactsListener {
 
         binding.mainMenu.requireToolbar().setOnMenuItemClickListener { menuItem ->
             when (menuItem.itemId) {
-                R.id.create_contact_menu -> findViewById<ContactsFragment>(R.id.contacts_fragment)?.fabClicked()
+                R.id.create_contact_menu -> getCurrentFragment()?.fabClicked()
                 R.id.search_menu -> {
                     binding.mainMenu.focusView()
                     showKeyboard(binding.mainMenu.findViewById(org.fossify.commons.R.id.top_toolbar_search))
@@ -274,16 +293,25 @@ class MainActivity : SimpleActivity(), RefreshContactsListener {
         binding.mainMenu.findViewById<View>(org.fossify.commons.R.id.top_toolbar_search_icon)?.beVisibleIf(isSearching)
         binding.mainMenu.findViewById<View>(org.fossify.commons.R.id.toolbar_container)?.background?.alpha = if (isSearching) 255 else 0
 
-        searchField.hint = getString(if (isSearching) R.string.search_contacts else org.fossify.commons.R.string.contacts_tab)
+        searchField.hint = getString(if (isSearching) R.string.search_contacts else getPageTitle())
         searchField.setHintTextColor(if (isSearching) textColor.adjustAlpha(0.6f) else textColor)
         searchField.setTypeface(null, if (isSearching) Typeface.NORMAL else Typeface.BOLD)
         val sizeRes = if (isSearching) org.fossify.commons.R.dimen.bigger_text_size else R.dimen.one_ui_title_size
         searchField.setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(sizeRes))
 
+        findViewById<ContactsFragment>(R.id.contacts_fragment)?.setOneUiHeaderHiddenForSearch(isSearching)
+
         binding.mainMenu.requireToolbar().menu.apply {
             findItem(R.id.create_contact_menu)?.isVisible = !isSearching
             findItem(R.id.search_menu)?.isVisible = !isSearching
         }
+    }
+
+    /** Big title of the current page: "Contacts", or "Groups" / "Favourites" after opening them from the list. */
+    private fun getPageTitle() = when (getCurrentFragment()) {
+        is GroupsFragment -> org.fossify.commons.R.string.groups_tab
+        is FavoritesFragment -> R.string.one_ui_favourites
+        else -> org.fossify.commons.R.string.contacts_tab
     }
 
     private fun storeStateVariables() {
@@ -411,6 +439,7 @@ class MainActivity : SimpleActivity(), RefreshContactsListener {
                     it?.finishActMode()
                 }
                 refreshMenuItems()
+                applyHeaderMode(binding.mainMenu.isSearchOpen)
             }
         })
 
@@ -472,7 +501,7 @@ class MainActivity : SimpleActivity(), RefreshContactsListener {
             }
         )
 
-        binding.mainTabsHolder.beGoneIf(binding.mainTabsHolder.tabCount == 1)
+        binding.mainTabsHolder.beGoneIf(binding.mainTabsHolder.tabCount == 1 || useOneUiHome())
     }
 
     private fun showSortingDialog(showCustomSorting: Boolean) {
@@ -532,7 +561,7 @@ class MainActivity : SimpleActivity(), RefreshContactsListener {
 
         if (binding.viewPager.adapter == null) {
             binding.viewPager.adapter = ViewPagerAdapter(this, tabsList, config.showTabs)
-            binding.viewPager.currentItem = getDefaultTab()
+            binding.viewPager.currentItem = if (useOneUiHome()) 0 else getDefaultTab()
         }
 
         ContactsHelper(this).getContacts { contacts ->

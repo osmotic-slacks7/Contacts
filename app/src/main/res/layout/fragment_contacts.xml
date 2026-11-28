@@ -1,8 +1,132 @@
 <?xml version="1.0" encoding="utf-8"?>
 <org.fossify.contacts.fragments.ContactsFragment xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/contacts_fragment"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
+
+    <!-- Samsung One UI style top of the list: Favourites tiles, My profile and Groups. It scrolls away with the list.
+         Only shown on the main screen, set up in ContactsFragment. -->
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/contacts_header_appbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@android:color/transparent"
+        android:stateListAnimator="@null"
+        android:visibility="gone"
+        app:elevation="0dp"
+        app:liftOnScroll="false">
+
+        <LinearLayout
+            android:id="@+id/contacts_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/one_ui_side_margin"
+            app:layout_scrollFlags="scroll">
+
+            <LinearLayout
+                android:id="@+id/contacts_header_favorites_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/activity_margin"
+                android:paddingTop="@dimen/medium_margin"
+                android:paddingBottom="@dimen/medium_margin">
+
+                <ImageView
+                    android:id="@+id/contacts_header_favorites_star"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_star_vector" />
+
+                <TextView
+                    android:id="@+id/contacts_header_favorites_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/medium_margin"
+                    android:text="@string/one_ui_favourites"
+                    android:textSize="@dimen/one_ui_section_title_size" />
+            </LinearLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/contacts_header_favorites"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false"
+                android:overScrollMode="never" />
+
+            <TextView
+                android:id="@+id/contacts_header_profile_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="@dimen/activity_margin"
+                android:paddingTop="@dimen/big_margin"
+                android:paddingBottom="@dimen/medium_margin"
+                android:text="@string/one_ui_my_profile"
+                android:textSize="@dimen/one_ui_section_title_size" />
+
+            <LinearLayout
+                android:id="@+id/contacts_header_profile"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/one_ui_row_height"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/activity_margin">
+
+                <ImageView
+                    android:id="@+id/contacts_header_profile_image"
+                    android:layout_width="@dimen/one_ui_row_avatar_size"
+                    android:layout_height="@dimen/one_ui_row_avatar_size"
+                    android:importantForAccessibility="no" />
+
+                <TextView
+                    android:id="@+id/contacts_header_profile_name"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/activity_margin"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textSize="@dimen/one_ui_row_text_size" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/contacts_header_groups"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/one_ui_row_height"
+                android:layout_marginTop="@dimen/big_margin"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/activity_margin">
+
+                <ImageView
+                    android:id="@+id/contacts_header_groups_icon"
+                    android:layout_width="@dimen/one_ui_row_avatar_size"
+                    android:layout_height="@dimen/one_ui_row_avatar_size"
+                    android:importantForAccessibility="no"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_people_vector" />
+
+                <TextView
+                    android:id="@+id/contacts_header_groups_label"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/activity_margin"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="@string/groups"
+                    android:textSize="@dimen/one_ui_row_text_size" />
+            </LinearLayout>
+        </LinearLayout>
+    </com.google.android.material.appbar.AppBarLayout>
 
     <include layout="@layout/fragment_letters_layout" />
 

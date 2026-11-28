@@ -55,6 +55,7 @@ import org.fossify.contacts.helpers.*
 import org.fossify.contacts.interfaces.RefreshContactsListener
 import org.fossify.contacts.interfaces.RemoveFromGroupListener
 import java.util.Collections
+import java.util.Locale
 import androidx.core.graphics.drawable.toDrawable
 
 class ContactsAdapter(
@@ -512,8 +513,17 @@ class ContactsAdapter(
 
     private fun showSectionLetters() = textToHighlight.isEmpty() && !config.isCustomOrderSelected
 
-    /** The letter a row belongs to, or "" when the whole list is a single card (while searching, or custom order). */
-    fun getSectionTitle(position: Int) = if (showSectionLetters()) onChange(position) else ""
+    /**
+     * The letter a row belongs to, like "A", or "#" for names starting with a digit or symbol.
+     * Empty when the whole list is a single card (while searching, or with a custom order).
+     */
+    fun getSectionTitle(position: Int): String {
+        if (!showSectionLetters()) {
+            return ""
+        }
+        val letter = onChange(position).trim().take(1).normalizeString().uppercase(Locale.getDefault())
+        return if (letter.firstOrNull()?.isLetter() == true) letter.take(1) else "#"
+    }
 
     fun isFirstInSection(position: Int) = position == 0 || getSectionTitle(position - 1) != getSectionTitle(position)
 

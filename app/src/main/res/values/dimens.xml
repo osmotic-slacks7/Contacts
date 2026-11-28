@@ -26,4 +26,9 @@
     <dimen name="favorite_tile_gap">5dp</dimen>
     <dimen name="favorite_tile_corner_radius">22dp</dimen>
     <dimen name="one_ui_title_size">26sp</dimen>
+    <dimen name="one_ui_side_margin">12dp</dimen>
+    <dimen name="one_ui_row_height">72dp</dimen>
+    <dimen name="one_ui_row_avatar_size">48dp</dimen>
+    <dimen name="one_ui_section_title_size">14sp</dimen>
+    <dimen name="one_ui_row_text_size">18sp</dimen>
 </resources>
