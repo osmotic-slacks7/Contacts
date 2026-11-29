@@ -152,7 +152,7 @@ class ContactsFragment(context: Context, attributeSet: AttributeSet) : MyViewPag
 
         // jumping to a letter collapses the header, so the letter lands at the top
         innerBinding.letterFastscroller.itemIndicatorSelectedCallbacks += object : FastScrollerView.ItemIndicatorSelectedCallback {
-            override fun onItemIndicatorSelected(indicator: FastScrollItemIndicator, indicatorCenterY: Int, itemPosition: Int) {
+            override fun onItemIndicatorSelected(indicator: FastScrollItemIndicator, indicatorCenterY: Int, itemPosition: Int, moveInstantly: Boolean) {
                 binding.contactsHeaderAppbar.setExpanded(false, false)
             }
         }
