@@ -114,5 +114,7 @@
     <string name="create_contact">Create contact</string>
     <string name="one_ui_favourites">Favourites</string>
     <string name="one_ui_my_profile">My profile</string>
+    <string name="one_ui_set_up_profile">Set up my profile</string>
+    <string name="one_ui_choose_profile">Choose your own contact</string>
     <string name="one_ui_no_profile_app">No app found to open your profile</string>
 </resources>
