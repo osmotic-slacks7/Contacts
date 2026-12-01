@@ -117,4 +117,16 @@
     <string name="one_ui_set_up_profile">Set up my profile</string>
     <string name="one_ui_choose_profile">Choose your own contact</string>
     <string name="one_ui_no_profile_app">No app found to open your profile</string>
+    <string name="one_ui_add_phone">Add phone number</string>
+    <string name="one_ui_add_email">Add email</string>
+    <string name="one_ui_add_address">Add address</string>
+    <string name="one_ui_add_im">Add messenger</string>
+    <string name="one_ui_add_date">Add important date</string>
+    <string name="one_ui_add_website">Add website</string>
+    <string name="one_ui_add_group">Add to group</string>
+    <string name="one_ui_favourite">Favourite</string>
+    <string name="one_ui_edit">Edit</string>
+    <string name="one_ui_share">Share</string>
+    <string name="one_ui_cancel">Cancel</string>
+    <string name="one_ui_save">Save</string>
 </resources>

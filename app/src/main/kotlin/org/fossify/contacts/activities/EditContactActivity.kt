@@ -22,6 +22,7 @@ import android.provider.ContactsContract.CommonDataKinds.StructuredPostal
 import android.provider.ContactsContract.CommonDataKinds.Website
 import android.provider.MediaStore
 import android.telephony.PhoneNumberUtils
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.EditText
 import android.widget.ImageView
@@ -50,6 +51,7 @@ import org.fossify.commons.extensions.getFilenameFromPath
 import org.fossify.commons.extensions.getLookupUriRawId
 import org.fossify.commons.extensions.getPhoneNumberTypeText
 import org.fossify.commons.extensions.getProperPrimaryColor
+import org.fossify.commons.extensions.adjustAlpha
 import org.fossify.commons.extensions.getProperTextColor
 import org.fossify.commons.extensions.getPublicContactSource
 import org.fossify.commons.extensions.getVisibleContactSources
@@ -178,7 +180,8 @@ class EditContactActivity : ContactActivity() {
         }
 
         setupEdgeToEdge(
-            padBottomImeAndSystem = listOf(binding.contactScrollview)
+            padBottomImeAndSystem = listOf(binding.contactScrollview),
+            moveBottomSystem = listOf(binding.contactSaveBar),
         )
         setupMenu()
 
@@ -373,6 +376,7 @@ class EditContactActivity : ContactActivity() {
 
         updateTextColors(binding.contactScrollview)
         updateOutlinedFields(binding.contactScrollview)
+        setupSamsungEditLayout()
 
         numberViewToColor?.setTextColor(properPrimaryColor)
         emailViewToColor?.setTextColor(properPrimaryColor)
@@ -419,6 +423,8 @@ class EditContactActivity : ContactActivity() {
                 saveContact()
                 true
             }
+            // Samsung One UI style: saving is the floating Cancel | Save bar at the bottom
+            findItem(R.id.save).isVisible = false
 
             findItem(R.id.share).setOnMenuItemClickListener {
                 shareContact(contact!!)
@@ -575,6 +581,76 @@ class EditContactActivity : ContactActivity() {
         binding.contactRingtoneImage.beVisibleIf(isRingtoneVisible)
         // the outlined boxes around the fields follow the fields' visibility
         updateOutlinedFields(binding.contactScrollview)
+        syncAddRowLabels()
+    }
+
+    private fun getAddRows() = listOf(
+        binding.contactNumbersAddNew to binding.contactNumbersAddNewLabel,
+        binding.contactEmailsAddNew to binding.contactEmailsAddNewLabel,
+        binding.contactAddressesAddNew to binding.contactAddressesAddNewLabel,
+        binding.contactImsAddNew to binding.contactImsAddNewLabel,
+        binding.contactEventsAddNew to binding.contactEventsAddNewLabel,
+        binding.contactWebsitesAddNew to binding.contactWebsitesAddNewLabel,
+        binding.contactGroupsAddNew to binding.contactGroupsAddNewLabel,
+    )
+
+    /** The "Add phone number" style labels show and hide together with their plus buttons. */
+    private fun syncAddRowLabels() {
+        getAddRows().forEach { (button, label) -> label.beVisibleIf(button.isVisible()) }
+    }
+
+    private var isSamsungLayoutSetUp = false
+
+    /**
+     * Samsung One UI style edit screen: each group of fields sits in its own white card on a grey page,
+     * "+ Add ..." rows instead of plus boxes, and a floating Cancel | Save bar instead of the check mark.
+     */
+    private fun setupSamsungEditLayout() {
+        val cardColor = getToneColor(ToneRole.CARD)
+        binding.contactHolder.cardColor = cardColor
+        binding.contactSaveBar.backgroundTintList = ColorStateList.valueOf(cardColor)
+        binding.contactSaveBarDivider.setBackgroundColor(getProperTextColor().adjustAlpha(0.25f))
+        syncAddRowLabels()
+        if (isSamsungLayoutSetUp) {
+            return
+        }
+        isSamsungLayoutSetUp = true
+
+        getAddRows().forEach { (button, label) -> label.setOnClickListener { button.performClick() } }
+
+        // space between the cards
+        val gap = resources.getDimensionPixelSize(R.dimen.one_ui_section_gap)
+        listOf(
+            binding.contactNumbersHolder, binding.contactEmailsHolder, binding.contactAddressesHolder, binding.contactImsHolder,
+            binding.contactEventsHolder, binding.contactNotesLayout, binding.contactRingtone, binding.contactOrganizationCompanyLayout,
+            binding.contactWebsitesHolder, binding.contactGroupsHolder, binding.contactSource
+        ).forEach {
+            (it.layoutParams as ViewGroup.MarginLayoutParams).topMargin += gap
+        }
+
+        binding.contactHolder.setSections(
+            listOf(
+                listOf(
+                    R.id.contact_name_image, R.id.contact_prefix_layout, R.id.contact_first_name_layout, R.id.contact_middle_name_layout,
+                    R.id.contact_surname_layout, R.id.contact_suffix_layout, R.id.contact_nickname_layout
+                ),
+                listOf(R.id.contact_numbers_image, R.id.contact_numbers_holder, R.id.contact_numbers_add_new),
+                listOf(R.id.contact_emails_image, R.id.contact_emails_holder, R.id.contact_emails_add_new),
+                listOf(R.id.contact_addresses_image, R.id.contact_addresses_holder, R.id.contact_addresses_add_new),
+                listOf(R.id.contact_ims_image, R.id.contact_ims_holder, R.id.contact_ims_add_new),
+                listOf(R.id.contact_events_image, R.id.contact_events_holder, R.id.contact_events_add_new),
+                listOf(R.id.contact_notes_image, R.id.contact_notes_layout),
+                listOf(R.id.contact_ringtone_image, R.id.contact_ringtone),
+                listOf(R.id.contact_organization_image, R.id.contact_organization_company_layout, R.id.contact_organization_job_position_layout),
+                listOf(R.id.contact_websites_image, R.id.contact_websites_holder, R.id.contact_websites_add_new),
+                listOf(R.id.contact_groups_image, R.id.contact_groups_holder, R.id.contact_groups_add_new),
+                listOf(R.id.contact_source_image, R.id.contact_source),
+            )
+        )
+        binding.contactHolder.requestLayout()
+
+        binding.contactSaveButton.setOnClickListener { saveContact() }
+        binding.contactCancelButton.setOnClickListener { finish() }
     }
 
     private fun setupEditContact() {
@@ -1565,8 +1641,10 @@ class EditContactActivity : ContactActivity() {
 
     /** Google Contacts style: plain toolbar with text-colored icons, tonal camera badge on the round photo. */
     private fun applyTopBarStyle() {
-        val backgroundColor = getProperBackgroundColor()
+        // Samsung One UI style: grey page behind the white field cards
+        val backgroundColor = getToneColor(ToneRole.PAGE)
         val iconColor = getProperTextColor()
+        binding.contactWrapper.setBackgroundColor(backgroundColor)
         binding.contactAppbar.setBackgroundColor(backgroundColor)
         window.insetsController().isAppearanceLightStatusBars = backgroundColor.getContrastColor() != Color.WHITE
         binding.contactToolbar.navigationIcon?.setTint(iconColor)

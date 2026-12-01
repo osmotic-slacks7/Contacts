@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.ContentUris
 import android.content.Intent
 import android.content.res.ColorStateList
+import androidx.core.graphics.ColorUtils
 import android.graphics.Color
 import android.media.AudioManager
 import android.media.RingtoneManager
@@ -56,7 +57,10 @@ class ViewContactActivity : ContactActivity() {
             return
         }
 
-        setupEdgeToEdge(padBottomSystem = listOf(binding.contactScrollview))
+        setupEdgeToEdge(
+            padBottomSystem = listOf(binding.contactScrollview),
+            moveBottomSystem = listOf(binding.contactBottomBar),
+        )
 
         showFields = config.showContactFields
         setupMenu()
@@ -65,6 +69,7 @@ class ViewContactActivity : ContactActivity() {
     override fun onResume() {
         super.onResume()
         applyTopBarStyle()
+        setupBottomBar()
         isViewIntent = intent.action == ContactsContract.QuickContact.ACTION_QUICK_CONTACT || intent.action == Intent.ACTION_VIEW
         if (isViewIntent) {
             handlePermission(PERMISSION_READ_CONTACTS) {
@@ -118,6 +123,10 @@ class ViewContactActivity : ContactActivity() {
                 deleteContactWithMergeLogic()
                 true
             }
+
+            // Samsung One UI style: Edit and Share live in the floating bar at the bottom
+            findItem(R.id.edit).isVisible = false
+            findItem(R.id.share).isVisible = false
 
             findItem(R.id.manage_visible_fields).setOnMenuItemClickListener {
                 ManageVisibleFieldsDialog(this@ViewContactActivity) {
@@ -265,15 +274,55 @@ class ViewContactActivity : ContactActivity() {
         binding.contactToggleFavorite.applyColorFilter(iconColor)
     }
 
-    /** Tonal circle buttons under the name and a tonal card for the contact details. */
+    /** Samsung One UI style: white header and details cards, light grey round buttons with colored icons. */
     private fun applyHeaderStyle() {
-        val buttonTint = ColorStateList.valueOf(getToneColor(ToneRole.SECONDARY_CONTAINER))
-        val buttonIconColor = getToneColor(ToneRole.ON_SECONDARY_CONTAINER)
+        val cardColor = getToneColor(ToneRole.CARD)
+        val textColor = getProperTextColor()
+        val buttonTint = ColorStateList.valueOf(ColorUtils.blendARGB(cardColor, textColor, 0.07f))
+        binding.contactStartCallIcon.applyColorFilter(0xFF2EAD5B.toInt())
+        binding.contactSendSmsIcon.applyColorFilter(0xFF3E8BF5.toInt())
+        binding.contactSendEmailIcon.applyColorFilter(textColor)
         arrayOf(binding.contactStartCallIcon, binding.contactSendSmsIcon, binding.contactSendEmailIcon).forEach {
             it.backgroundTintList = buttonTint
-            it.applyColorFilter(buttonIconColor)
         }
-        binding.contactDetailsCard.backgroundTintList = ColorStateList.valueOf(getToneColor(ToneRole.CARD))
+        binding.contactHeader.backgroundTintList = ColorStateList.valueOf(cardColor)
+        binding.contactDetailsCard.backgroundTintList = ColorStateList.valueOf(cardColor)
+        binding.contactBottomBar.backgroundTintList = ColorStateList.valueOf(cardColor)
+    }
+
+    /** The floating Favourite / Edit / Share bar. The star in the top bar is hidden but still keeps the favourite state. */
+    private fun setupBottomBar() {
+        val textColor = getProperTextColor()
+        binding.contactBottomBar.backgroundTintList = ColorStateList.valueOf(getToneColor(ToneRole.CARD))
+        arrayOf(binding.contactBarFavoriteIcon, binding.contactBarEditIcon, binding.contactBarShareIcon).forEach {
+            it.applyColorFilter(textColor)
+        }
+        arrayOf(binding.contactBarFavoriteLabel, binding.contactBarEditLabel, binding.contactBarShareLabel).forEach {
+            it.setTextColor(textColor)
+        }
+
+        binding.contactBarFavorite.setOnClickListener {
+            if (contact != null) {
+                binding.contactToggleFavorite.performClick()
+                updateBottomBarFavorite()
+            }
+        }
+        binding.contactBarEdit.setOnClickListener {
+            if (contact != null) {
+                launchEditContact(contact!!, false)
+            }
+        }
+        binding.contactBarShare.setOnClickListener {
+            if (fullContact != null) {
+                shareContact(fullContact!!)
+            }
+        }
+    }
+
+    private fun updateBottomBarFavorite() {
+        val isStarred = binding.contactToggleFavorite.tag == 1
+        binding.contactBarFavoriteIcon.setImageDrawable(getStarDrawable(isStarred))
+        binding.contactBarFavoriteIcon.applyColorFilter(if (isStarred) 0xFFF5B400.toInt() else getProperTextColor())
     }
 
     private fun setupViewContact() {
@@ -352,7 +401,10 @@ class ViewContactActivity : ContactActivity() {
             }
 
             setOnLongClickListener { toast(R.string.toggle_favorite); true; }
+            // Samsung One UI style: shown in the floating bar instead
+            beGone()
         }
+        updateBottomBarFavorite()
     }
 
     private fun setupNames() {
@@ -410,6 +462,16 @@ class ViewContactActivity : ContactActivity() {
 
         phoneNumbers = phoneNumbers.sortedBy { it.type }.toMutableSet() as LinkedHashSet<PhoneNumber>
         fullContact!!.phoneNumbers = phoneNumbers.toMutableList() as ArrayList<PhoneNumber>
+
+        // Samsung One UI style: the first number is also shown under the name, e.g. "Mobile 0400 000 000"
+        val headerNumber = phoneNumbers.firstOrNull { it.isPrimary } ?: phoneNumbers.firstOrNull()
+        binding.contactHeaderNumber.apply {
+            beVisibleIf(headerNumber != null)
+            if (headerNumber != null) {
+                val value = if (config.formatPhoneNumbers) headerNumber.value.formatPhoneNumber() else headerNumber.value
+                text = "${getPhoneNumberTypeText(headerNumber.type, headerNumber.label)} $value"
+            }
+        }
         binding.contactNumbersHolder.removeAllViews()
 
         if (phoneNumbers.isNotEmpty() && showFields and SHOW_PHONE_NUMBERS_FIELD != 0) {

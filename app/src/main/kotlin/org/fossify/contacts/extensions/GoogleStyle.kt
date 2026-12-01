@@ -13,6 +13,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.annotation.ColorRes
 import androidx.core.graphics.ColorUtils
 import com.google.android.material.textfield.TextInputLayout
@@ -111,6 +112,18 @@ fun Context.updateOutlinedFields(viewGroup: ViewGroup) {
                 }
 
                 is ViewGroup -> walk(child)
+
+                // Samsung One UI style type labels ("Mobile ⌄") above the fields
+                is TextView -> if (child.tag == "samsung_type_label") {
+                    child.setTextColor(primary)
+                    val chevronSize = (16 * resources.displayMetrics.density).toInt()
+                    val drawables = child.compoundDrawablesRelative
+                    drawables[2]?.let { chevron ->
+                        chevron.setBounds(0, 0, chevronSize, chevronSize)
+                        child.setCompoundDrawablesRelative(drawables[0], drawables[1], chevron, drawables[3])
+                    }
+                    child.compoundDrawableTintList = ColorStateList.valueOf(primary)
+                }
             }
         }
     }

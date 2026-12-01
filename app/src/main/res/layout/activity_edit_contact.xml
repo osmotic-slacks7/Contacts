@@ -12,14 +12,18 @@
         android:layout_height="wrap_content"
         android:layout_below="@+id/contact_appbar"
         android:clipToPadding="false"
+        android:paddingBottom="@dimen/one_ui_bottom_bar_space"
         android:scrollbars="none"
         android:visibility="gone"
         tools:visibility="visible">
 
-        <RelativeLayout
+        <!-- Samsung One UI style: draws a white rounded card behind each group of fields -->
+        <org.fossify.contacts.views.SamsungCardsLayout
             android:id="@+id/contact_holder"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="@dimen/one_ui_side_margin"
+            android:paddingBottom="@dimen/activity_margin">
 
             <!-- Google Contacts style header: round photo centered at the top, with a small camera badge -->
             <com.google.android.material.imageview.ShapeableImageView
@@ -261,19 +265,33 @@
 
             </LinearLayout>
 
+            <!-- Samsung One UI style "+ Add ..." row: a plus in the icon column with a label next to it -->
             <ImageView
                 android:id="@+id/contact_numbers_add_new"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="@dimen/contact_icons_size"
+                android:layout_height="@dimen/contact_icons_size"
                 android:layout_below="@+id/contact_numbers_holder"
-                android:layout_centerHorizontal="true"
-                android:layout_marginBottom="@dimen/medium_margin"
-                android:background="@drawable/button_background"
-                android:paddingStart="@dimen/activity_margin"
-                android:paddingTop="@dimen/medium_margin"
-                android:paddingEnd="@dimen/activity_margin"
-                android:paddingBottom="@dimen/medium_margin"
+                android:layout_marginStart="@dimen/normal_margin"
+                android:layout_marginBottom="@dimen/small_margin"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/one_ui_add_phone"
+                android:padding="@dimen/medium_margin"
                 android:src="@drawable/ic_plus_vector" />
+
+            <org.fossify.commons.views.MyTextView
+                android:id="@+id/contact_numbers_add_new_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_alignTop="@+id/contact_numbers_add_new"
+                android:layout_alignBottom="@+id/contact_numbers_add_new"
+                android:layout_marginEnd="@dimen/activity_margin"
+                android:layout_toEndOf="@+id/contact_numbers_add_new"
+                android:alpha="0.6"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:paddingStart="@dimen/small_margin"
+                android:text="@string/one_ui_add_phone"
+                android:textSize="@dimen/bigger_text_size" />
 
             <ImageView
                 android:id="@+id/contact_emails_image"
@@ -299,19 +317,33 @@
 
             </LinearLayout>
 
+            <!-- Samsung One UI style "+ Add ..." row: a plus in the icon column with a label next to it -->
             <ImageView
                 android:id="@+id/contact_emails_add_new"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="@dimen/contact_icons_size"
+                android:layout_height="@dimen/contact_icons_size"
                 android:layout_below="@+id/contact_emails_holder"
-                android:layout_centerHorizontal="true"
-                android:layout_marginTop="@dimen/small_margin"
-                android:background="@drawable/button_background"
-                android:paddingStart="@dimen/activity_margin"
-                android:paddingTop="@dimen/medium_margin"
-                android:paddingEnd="@dimen/activity_margin"
-                android:paddingBottom="@dimen/medium_margin"
+                android:layout_marginStart="@dimen/normal_margin"
+                android:layout_marginBottom="@dimen/small_margin"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/one_ui_add_email"
+                android:padding="@dimen/medium_margin"
                 android:src="@drawable/ic_plus_vector" />
+
+            <org.fossify.commons.views.MyTextView
+                android:id="@+id/contact_emails_add_new_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_alignTop="@+id/contact_emails_add_new"
+                android:layout_alignBottom="@+id/contact_emails_add_new"
+                android:layout_marginEnd="@dimen/activity_margin"
+                android:layout_toEndOf="@+id/contact_emails_add_new"
+                android:alpha="0.6"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:paddingStart="@dimen/small_margin"
+                android:text="@string/one_ui_add_email"
+                android:textSize="@dimen/bigger_text_size" />
 
             <ImageView
                 android:id="@+id/contact_addresses_image"
@@ -336,19 +368,33 @@
 
             </LinearLayout>
 
+            <!-- Samsung One UI style "+ Add ..." row: a plus in the icon column with a label next to it -->
             <ImageView
                 android:id="@+id/contact_addresses_add_new"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="@dimen/contact_icons_size"
+                android:layout_height="@dimen/contact_icons_size"
                 android:layout_below="@+id/contact_addresses_holder"
-                android:layout_centerHorizontal="true"
-                android:layout_marginTop="@dimen/small_margin"
-                android:background="@drawable/button_background"
-                android:paddingStart="@dimen/activity_margin"
-                android:paddingTop="@dimen/medium_margin"
-                android:paddingEnd="@dimen/activity_margin"
-                android:paddingBottom="@dimen/medium_margin"
+                android:layout_marginStart="@dimen/normal_margin"
+                android:layout_marginBottom="@dimen/small_margin"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/one_ui_add_address"
+                android:padding="@dimen/medium_margin"
                 android:src="@drawable/ic_plus_vector" />
+
+            <org.fossify.commons.views.MyTextView
+                android:id="@+id/contact_addresses_add_new_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_alignTop="@+id/contact_addresses_add_new"
+                android:layout_alignBottom="@+id/contact_addresses_add_new"
+                android:layout_marginEnd="@dimen/activity_margin"
+                android:layout_toEndOf="@+id/contact_addresses_add_new"
+                android:alpha="0.6"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:paddingStart="@dimen/small_margin"
+                android:text="@string/one_ui_add_address"
+                android:textSize="@dimen/bigger_text_size" />
 
             <ImageView
                 android:id="@+id/contact_ims_image"
@@ -375,19 +421,33 @@
 
             </LinearLayout>
 
+            <!-- Samsung One UI style "+ Add ..." row: a plus in the icon column with a label next to it -->
             <ImageView
                 android:id="@+id/contact_ims_add_new"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="@dimen/contact_icons_size"
+                android:layout_height="@dimen/contact_icons_size"
                 android:layout_below="@+id/contact_ims_holder"
-                android:layout_centerHorizontal="true"
-                android:layout_marginTop="@dimen/small_margin"
-                android:background="@drawable/button_background"
-                android:paddingStart="@dimen/activity_margin"
-                android:paddingTop="@dimen/medium_margin"
-                android:paddingEnd="@dimen/activity_margin"
-                android:paddingBottom="@dimen/medium_margin"
+                android:layout_marginStart="@dimen/normal_margin"
+                android:layout_marginBottom="@dimen/small_margin"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/one_ui_add_im"
+                android:padding="@dimen/medium_margin"
                 android:src="@drawable/ic_plus_vector" />
+
+            <org.fossify.commons.views.MyTextView
+                android:id="@+id/contact_ims_add_new_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_alignTop="@+id/contact_ims_add_new"
+                android:layout_alignBottom="@+id/contact_ims_add_new"
+                android:layout_marginEnd="@dimen/activity_margin"
+                android:layout_toEndOf="@+id/contact_ims_add_new"
+                android:alpha="0.6"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:paddingStart="@dimen/small_margin"
+                android:text="@string/one_ui_add_im"
+                android:textSize="@dimen/bigger_text_size" />
 
             <ImageView
                 android:id="@+id/contact_events_image"
@@ -414,19 +474,33 @@
 
             </LinearLayout>
 
+            <!-- Samsung One UI style "+ Add ..." row: a plus in the icon column with a label next to it -->
             <ImageView
                 android:id="@+id/contact_events_add_new"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="@dimen/contact_icons_size"
+                android:layout_height="@dimen/contact_icons_size"
                 android:layout_below="@+id/contact_events_holder"
-                android:layout_centerHorizontal="true"
-                android:layout_marginTop="@dimen/small_margin"
-                android:background="@drawable/button_background"
-                android:paddingStart="@dimen/activity_margin"
-                android:paddingTop="@dimen/medium_margin"
-                android:paddingEnd="@dimen/activity_margin"
-                android:paddingBottom="@dimen/medium_margin"
+                android:layout_marginStart="@dimen/normal_margin"
+                android:layout_marginBottom="@dimen/small_margin"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/one_ui_add_date"
+                android:padding="@dimen/medium_margin"
                 android:src="@drawable/ic_plus_vector" />
+
+            <org.fossify.commons.views.MyTextView
+                android:id="@+id/contact_events_add_new_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_alignTop="@+id/contact_events_add_new"
+                android:layout_alignBottom="@+id/contact_events_add_new"
+                android:layout_marginEnd="@dimen/activity_margin"
+                android:layout_toEndOf="@+id/contact_events_add_new"
+                android:alpha="0.6"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:paddingStart="@dimen/small_margin"
+                android:text="@string/one_ui_add_date"
+                android:textSize="@dimen/bigger_text_size" />
 
             <ImageView
                 android:id="@+id/contact_notes_image"
@@ -576,19 +650,33 @@
 
             </LinearLayout>
 
+            <!-- Samsung One UI style "+ Add ..." row: a plus in the icon column with a label next to it -->
             <ImageView
                 android:id="@+id/contact_websites_add_new"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="@dimen/contact_icons_size"
+                android:layout_height="@dimen/contact_icons_size"
                 android:layout_below="@+id/contact_websites_holder"
-                android:layout_centerHorizontal="true"
-                android:layout_marginTop="@dimen/small_margin"
-                android:background="@drawable/button_background"
-                android:paddingStart="@dimen/activity_margin"
-                android:paddingTop="@dimen/medium_margin"
-                android:paddingEnd="@dimen/activity_margin"
-                android:paddingBottom="@dimen/medium_margin"
+                android:layout_marginStart="@dimen/normal_margin"
+                android:layout_marginBottom="@dimen/small_margin"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/one_ui_add_website"
+                android:padding="@dimen/medium_margin"
                 android:src="@drawable/ic_plus_vector" />
+
+            <org.fossify.commons.views.MyTextView
+                android:id="@+id/contact_websites_add_new_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_alignTop="@+id/contact_websites_add_new"
+                android:layout_alignBottom="@+id/contact_websites_add_new"
+                android:layout_marginEnd="@dimen/activity_margin"
+                android:layout_toEndOf="@+id/contact_websites_add_new"
+                android:alpha="0.6"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:paddingStart="@dimen/small_margin"
+                android:text="@string/one_ui_add_website"
+                android:textSize="@dimen/bigger_text_size" />
 
             <ImageView
                 android:id="@+id/contact_groups_image"
@@ -615,19 +703,33 @@
 
             </LinearLayout>
 
+            <!-- Samsung One UI style "+ Add ..." row: a plus in the icon column with a label next to it -->
             <ImageView
                 android:id="@+id/contact_groups_add_new"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="@dimen/contact_icons_size"
+                android:layout_height="@dimen/contact_icons_size"
                 android:layout_below="@+id/contact_groups_holder"
-                android:layout_centerHorizontal="true"
-                android:layout_marginTop="@dimen/small_margin"
-                android:background="@drawable/button_background"
-                android:paddingStart="@dimen/activity_margin"
-                android:paddingTop="@dimen/medium_margin"
-                android:paddingEnd="@dimen/activity_margin"
-                android:paddingBottom="@dimen/medium_margin"
+                android:layout_marginStart="@dimen/normal_margin"
+                android:layout_marginBottom="@dimen/small_margin"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/one_ui_add_group"
+                android:padding="@dimen/medium_margin"
                 android:src="@drawable/ic_plus_vector" />
+
+            <org.fossify.commons.views.MyTextView
+                android:id="@+id/contact_groups_add_new_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_alignTop="@+id/contact_groups_add_new"
+                android:layout_alignBottom="@+id/contact_groups_add_new"
+                android:layout_marginEnd="@dimen/activity_margin"
+                android:layout_toEndOf="@+id/contact_groups_add_new"
+                android:alpha="0.6"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:paddingStart="@dimen/small_margin"
+                android:text="@string/one_ui_add_group"
+                android:textSize="@dimen/bigger_text_size" />
 
             <ImageView
                 android:id="@+id/contact_source_image"
@@ -660,7 +762,7 @@
                 android:textSize="@dimen/bigger_text_size"
                 tools:text="hello@fossify.org" />
 
-        </RelativeLayout>
+        </org.fossify.contacts.views.SamsungCardsLayout>
     </ScrollView>
 
     <org.fossify.commons.views.MyAppBarLayout
@@ -680,4 +782,48 @@
             app:navigationIcon="@drawable/ic_arrow_left_vector" />
 
     </org.fossify.commons.views.MyAppBarLayout>
+
+    <!-- Samsung One UI style floating Cancel | Save bar -->
+    <LinearLayout
+        android:id="@+id/contact_save_bar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:layout_centerHorizontal="true"
+        android:layout_marginBottom="@dimen/activity_margin"
+        android:background="@drawable/pill_background"
+        android:elevation="6dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/small_margin">
+
+        <org.fossify.commons.views.MyTextView
+            android:id="@+id/contact_cancel_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:minWidth="110dp"
+            android:gravity="center"
+            android:paddingVertical="14dp"
+            android:text="@string/one_ui_cancel"
+            android:textSize="@dimen/bigger_text_size"
+            android:textStyle="bold" />
+
+        <View
+            android:id="@+id/contact_save_bar_divider"
+            android:layout_width="1dp"
+            android:layout_height="20dp" />
+
+        <org.fossify.commons.views.MyTextView
+            android:id="@+id/contact_save_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:minWidth="110dp"
+            android:gravity="center"
+            android:paddingVertical="14dp"
+            android:text="@string/one_ui_save"
+            android:textSize="@dimen/bigger_text_size"
+            android:textStyle="bold" />
+    </LinearLayout>
 </RelativeLayout>

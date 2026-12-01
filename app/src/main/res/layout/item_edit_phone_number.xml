@@ -9,6 +9,7 @@
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/contact_number_layout"
+        android:layout_below="@+id/contact_number_type"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_centerVertical="true"
@@ -36,28 +37,31 @@
         android:id="@+id/default_toggle_icon"
         android:layout_width="@dimen/contact_icons_size"
         android:layout_height="@dimen/contact_icons_size"
-        android:layout_centerInParent="true"
-        android:layout_marginEnd="0dp"
-        android:layout_toStartOf="@+id/contact_number_type"
+        android:layout_alignParentEnd="true"
+        android:layout_alignBottom="@+id/contact_number_layout"
+        android:layout_marginBottom="@dimen/medium_margin"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:padding="@dimen/tiny_margin"
         android:visibility="gone"
         app:srcCompat="@drawable/ic_star_outline_vector" />
 
+    <!-- Samsung One UI style: small colored type label above the field, tap to change -->
     <org.fossify.commons.views.MyTextView
         android:id="@+id/contact_number_type"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_alignTop="@+id/contact_number_layout"
-        android:layout_alignBottom="@+id/contact_number_layout"
-        android:layout_alignParentEnd="true"
-        android:layout_centerVertical="true"
+        android:layout_alignParentStart="true"
+        android:layout_alignParentTop="true"
         android:background="?attr/selectableItemBackground"
-        android:gravity="center_vertical|end"
-        android:minWidth="70dp"
-        android:paddingStart="@dimen/medium_margin"
-        android:paddingEnd="@dimen/medium_margin"
-        android:textSize="@dimen/bigger_text_size"
+        android:drawableEnd="@drawable/ic_chevron_down_vector"
+        android:drawablePadding="2dp"
+        android:gravity="center_vertical"
+        android:paddingStart="@dimen/tiny_margin"
+        android:paddingTop="@dimen/small_margin"
+        android:paddingEnd="@dimen/small_margin"
+        android:tag="samsung_type_label"
+        android:textSize="13sp"
+        android:textStyle="bold"
         tools:text="@string/mobile" />
 
 </RelativeLayout>
