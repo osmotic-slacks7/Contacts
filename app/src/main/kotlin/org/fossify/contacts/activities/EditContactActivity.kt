@@ -52,6 +52,7 @@ import org.fossify.commons.extensions.getLookupUriRawId
 import org.fossify.commons.extensions.getPhoneNumberTypeText
 import org.fossify.commons.extensions.getProperPrimaryColor
 import org.fossify.commons.extensions.adjustAlpha
+import org.fossify.commons.extensions.onTextChangeListener
 import org.fossify.commons.extensions.getProperTextColor
 import org.fossify.commons.extensions.getPublicContactSource
 import org.fossify.commons.extensions.getVisibleContactSources
@@ -528,6 +529,7 @@ class EditContactActivity : ContactActivity() {
         binding.contactSurname.beVisibleIf(showFields and SHOW_SURNAME_FIELD != 0)
         binding.contactSuffix.beVisibleIf(showFields and SHOW_SUFFIX_FIELD != 0)
         binding.contactNickname.beVisibleIf(showFields and SHOW_NICKNAME_FIELD != 0)
+        applyNameMode()
 
         binding.contactSource.beVisibleIf(showFields and SHOW_CONTACT_SOURCE_FIELD != 0)
         binding.contactSourceImage.beVisibleIf(showFields and SHOW_CONTACT_SOURCE_FIELD != 0)
@@ -631,7 +633,7 @@ class EditContactActivity : ContactActivity() {
         binding.contactHolder.setSections(
             listOf(
                 listOf(
-                    R.id.contact_name_image, R.id.contact_prefix_layout, R.id.contact_first_name_layout, R.id.contact_middle_name_layout,
+                    R.id.contact_name_image, R.id.contact_name_expand, R.id.contact_full_name_layout, R.id.contact_prefix_layout, R.id.contact_first_name_layout, R.id.contact_middle_name_layout,
                     R.id.contact_surname_layout, R.id.contact_suffix_layout, R.id.contact_nickname_layout
                 ),
                 listOf(R.id.contact_numbers_image, R.id.contact_numbers_holder, R.id.contact_numbers_add_new),
@@ -651,6 +653,100 @@ class EditContactActivity : ContactActivity() {
 
         binding.contactSaveButton.setOnClickListener { saveContact() }
         binding.contactCancelButton.setOnClickListener { finish() }
+        setupCollapsibleName()
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Samsung One UI style name: a single "Name" field, the chevron opens prefix / first / middle / surname / suffix
+    // ---------------------------------------------------------------------------------------------
+
+    private var isNameCollapsed = true
+    private var isSyncingName = false
+
+    private fun getNameParts() = listOf(binding.contactPrefix, binding.contactFirstName, binding.contactMiddleName, binding.contactSurname, binding.contactSuffix)
+
+    private fun setupCollapsibleName() {
+        // keep the separate name fields clear of the chevron
+        val chevronSpace = resources.getDimensionPixelSize(R.dimen.contact_actions_size) + resources.getDimensionPixelSize(org.fossify.commons.R.dimen.small_margin)
+        listOf(
+            binding.contactPrefixLayout, binding.contactFirstNameLayout, binding.contactMiddleNameLayout,
+            binding.contactSurnameLayout, binding.contactSuffixLayout
+        ).forEach {
+            (it.layoutParams as ViewGroup.MarginLayoutParams).marginEnd = chevronSpace
+        }
+
+        fillFullNameFromParts()
+        binding.contactFullName.onTextChangeListener {
+            if (!isSyncingName && isNameCollapsed) {
+                splitFullNameIntoParts(it)
+            }
+        }
+
+        binding.contactNameExpand.setOnClickListener {
+            isNameCollapsed = !isNameCollapsed
+            if (isNameCollapsed) {
+                fillFullNameFromParts()
+            }
+            setupFieldVisibility()
+        }
+    }
+
+    private fun applyNameMode() {
+        binding.contactFullName.beVisibleIf(isNameCollapsed)
+        binding.contactFullNameLayout.beVisibleIf(isNameCollapsed)
+        if (isNameCollapsed) {
+            getNameParts().forEach { it.beGone() }
+        }
+        binding.contactNameExpand.setImageResource(
+            if (isNameCollapsed) org.fossify.commons.R.drawable.ic_chevron_down_vector else org.fossify.commons.R.drawable.ic_chevron_up_vector
+        )
+        binding.contactNameExpand.applyColorFilter(getProperTextColor())
+    }
+
+    private fun fillFullNameFromParts() {
+        val fullName = listOf(binding.contactFirstName, binding.contactMiddleName, binding.contactSurname)
+            .map { it.text.toString().trim() }
+            .filter { it.isNotEmpty() }
+            .joinToString(" ")
+        isSyncingName = true
+        binding.contactFullName.setText(fullName)
+        isSyncingName = false
+    }
+
+    /** "Mary Jane Smith" -> first name "Mary Jane", surname "Smith". The middle name field is used only when it is shown. */
+    private fun splitFullNameIntoParts(fullName: String) {
+        val words = fullName.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        val useMiddleName = config.showContactFields and SHOW_MIDDLE_NAME_FIELD != 0
+        val first: String
+        val middle: String
+        val surname: String
+        when {
+            words.isEmpty() -> {
+                first = ""; middle = ""; surname = ""
+            }
+
+            words.size == 1 -> {
+                first = words[0]; middle = ""; surname = ""
+            }
+
+            useMiddleName && words.size >= 3 -> {
+                first = words.first()
+                middle = words.subList(1, words.size - 1).joinToString(" ")
+                surname = words.last()
+            }
+
+            else -> {
+                first = words.dropLast(1).joinToString(" ")
+                middle = ""
+                surname = words.last()
+            }
+        }
+
+        isSyncingName = true
+        binding.contactFirstName.setText(first)
+        binding.contactMiddleName.setText(middle)
+        binding.contactSurname.setText(surname)
+        isSyncingName = false
     }
 
     private fun setupEditContact() {

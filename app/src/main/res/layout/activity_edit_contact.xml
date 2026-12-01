@@ -81,11 +81,49 @@
                 android:paddingBottom="@dimen/small_margin"
                 android:src="@drawable/ic_person_vector" />
 
+            <!-- Samsung One UI style: one "Name" field, the chevron opens the separate name parts -->
+            <ImageView
+                android:id="@+id/contact_name_expand"
+                android:layout_width="@dimen/contact_actions_size"
+                android:layout_height="@dimen/contact_actions_size"
+                android:layout_below="@+id/contact_photo"
+                android:layout_alignParentEnd="true"
+                android:layout_marginEnd="@dimen/small_margin"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/name"
+                android:padding="@dimen/normal_margin"
+                android:src="@drawable/ic_chevron_down_vector" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/contact_full_name_layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/contact_photo"
+                android:layout_marginBottom="@dimen/normal_margin"
+                android:layout_toStartOf="@+id/contact_name_expand"
+                android:layout_toEndOf="@+id/contact_name_image"
+                style="@style/GoogleOutlinedField">
+
+                <org.fossify.commons.views.MyEditText
+                    android:id="@+id/contact_full_name"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@null"
+                    android:hint="@string/name"
+                    android:inputType="textPersonName|textCapWords"
+                    android:lines="1"
+                    android:maxLines="1"
+                    android:singleLine="true"
+                    android:textCursorDrawable="@null"
+                    android:textSize="@dimen/bigger_text_size" />
+
+            </com.google.android.material.textfield.TextInputLayout>
+
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/contact_prefix_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_below="@+id/contact_photo"
+                android:layout_below="@+id/contact_full_name_layout"
                 android:layout_centerVertical="true"
                 android:layout_marginEnd="@dimen/activity_margin"
                 android:layout_marginBottom="@dimen/normal_margin"
