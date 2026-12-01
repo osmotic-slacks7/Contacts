@@ -68,6 +68,8 @@ class MainActivity : SimpleActivity(), RefreshContactsListener {
         refreshMenuItems()
         setupEdgeToEdge(
             padBottomImeAndSystem = listOf(binding.mainTabsHolder),
+            // with the One UI home the bottom bar is hidden, so the dialpad button itself has to stay above the home bar
+            moveBottomSystem = if (useOneUiHome()) listOf(binding.mainDialpadButton) else emptyList(),
         )
         storeStateVariables()
         binding.viewPager.swipeEnabled = !useOneUiHome()
