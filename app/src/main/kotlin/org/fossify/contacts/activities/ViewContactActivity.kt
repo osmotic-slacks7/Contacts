@@ -704,11 +704,11 @@ class ViewContactActivity : ContactActivity() {
         binding.contactSourcesHolder.removeAllViews()
         if (showFields and SHOW_CONTACT_SOURCE_FIELD != 0) {
             var sources = HashMap<Contact, String>()
-            sources[contact!!] = getPublicContactSourceSync(contact!!.source, contactSources)
+            sources[contact!!] = getFriendlySourceLabelSync(contact!!.source, contactSources)
 
             if (mergeDuplicate) {
                 duplicateContacts.forEach {
-                    sources[it] = getPublicContactSourceSync(it.source, contactSources)
+                    sources[it] = getFriendlySourceLabelSync(it.source, contactSources)
                 }
             }
 
@@ -726,7 +726,7 @@ class ViewContactActivity : ContactActivity() {
                         launchEditContact(key, true)
                     }
 
-                    if (value.lowercase(Locale.getDefault()) == WHATSAPP) {
+                    if (value.lowercase(Locale.getDefault()).startsWith(WHATSAPP)) {
                         contactSourceImage.setImageDrawable(getPackageDrawable(WHATSAPP_PACKAGE))
                         contactSourceImage.beVisible()
                         contactSourceImage.setOnClickListener {
@@ -734,7 +734,7 @@ class ViewContactActivity : ContactActivity() {
                         }
                     }
 
-                    if (value.lowercase(Locale.getDefault()) == SIGNAL) {
+                    if (value.lowercase(Locale.getDefault()).startsWith(SIGNAL)) {
                         contactSourceImage.setImageDrawable(getPackageDrawable(SIGNAL_PACKAGE))
                         contactSourceImage.beVisible()
                         contactSourceImage.setOnClickListener {
@@ -742,7 +742,7 @@ class ViewContactActivity : ContactActivity() {
                         }
                     }
 
-                    if (value.lowercase(Locale.getDefault()) == VIBER) {
+                    if (value.lowercase(Locale.getDefault()).startsWith(VIBER)) {
                         contactSourceImage.setImageDrawable(getPackageDrawable(VIBER_PACKAGE))
                         contactSourceImage.beVisible()
                         contactSourceImage.setOnClickListener {
@@ -750,7 +750,7 @@ class ViewContactActivity : ContactActivity() {
                         }
                     }
 
-                    if (value.lowercase(Locale.getDefault()) == TELEGRAM) {
+                    if (value.lowercase(Locale.getDefault()).startsWith(TELEGRAM)) {
                         contactSourceImage.setImageDrawable(getPackageDrawable(TELEGRAM_PACKAGE))
                         contactSourceImage.beVisible()
                         contactSourceImage.setOnClickListener {
@@ -758,7 +758,7 @@ class ViewContactActivity : ContactActivity() {
                         }
                     }
 
-                    if (value.lowercase(Locale.getDefault()) == THREEMA) {
+                    if (value.lowercase(Locale.getDefault()).startsWith(THREEMA)) {
                         contactSourceImage.setImageDrawable(getPackageDrawable(THREEMA_PACKAGE))
                         contactSourceImage.beVisible()
                         contactSourceImage.setOnClickListener {

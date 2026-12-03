@@ -133,6 +133,8 @@ import org.fossify.contacts.dialogs.SelectGroupsDialog
 import org.fossify.contacts.extensions.config
 import org.fossify.contacts.extensions.getCachePhotoUri
 import org.fossify.contacts.extensions.showContactSourcePicker
+import org.fossify.contacts.extensions.defaultContactSource
+import org.fossify.contacts.extensions.getFriendlySourceLabel
 import org.fossify.contacts.extensions.updateOutlinedFields
 import org.fossify.contacts.extensions.ToneRole
 import org.fossify.contacts.extensions.getToneColor
@@ -1076,16 +1078,25 @@ class EditContactActivity : ContactActivity() {
 
     private fun setupContactSource() {
         originalContactSource = contact!!.source
-        getPublicContactSource(contact!!.source) {
-            binding.contactSource.text = if (it == "") getString(R.string.phone_storage) else it
+        getFriendlySourceLabel(contact!!.source) {
+            binding.contactSource.text = sourceLabelText(it)
         }
     }
 
+    /** Says where the contact is kept, e.g. "Saving to Google · someone@gmail.com" for a new contact. */
+    private fun sourceLabelText(label: String) = if (contact?.id == 0) getString(R.string.one_ui_saving_to, label) else label
+
     private fun setupNewContact() {
-        originalContactSource = if (hasContactPermissions()) config.lastUsedContactSource else SMT_PRIVATE
+        // the account chosen in Settings > Default account for new contacts wins, otherwise the last one used
+        val defaultSource = defaultContactSource
+        originalContactSource = when {
+            !hasContactPermissions() -> SMT_PRIVATE
+            defaultSource.isNotEmpty() -> defaultSource
+            else -> config.lastUsedContactSource
+        }
         contact = getEmptyContact()
-        getPublicContactSource(contact!!.source) {
-            binding.contactSource.text = if (it == "") getString(R.string.phone_storage) else it
+        getFriendlySourceLabel(contact!!.source) {
+            binding.contactSource.text = sourceLabelText(it)
         }
 
         // if the last used contact source is not available anymore, use the first available one. Could happen at ejecting SIM card
@@ -1094,8 +1105,8 @@ class EditContactActivity : ContactActivity() {
             if (!sourceNames.contains(originalContactSource)) {
                 originalContactSource = sourceNames.first()
                 contact?.source = originalContactSource
-                getPublicContactSource(contact!!.source) {
-                    binding.contactSource.text = if (it == "") getString(R.string.phone_storage) else it
+                getFriendlySourceLabel(contact!!.source) {
+                    binding.contactSource.text = sourceLabelText(it)
                 }
             }
         }
@@ -1344,8 +1355,8 @@ class EditContactActivity : ContactActivity() {
     private fun showSelectContactSourceDialog() {
         showContactSourcePicker(contact!!.source) {
             contact!!.source = if (it == getString(R.string.phone_storage_hidden)) SMT_PRIVATE else it
-            getPublicContactSource(it) {
-                binding.contactSource.text = if (it == "") getString(R.string.phone_storage) else it
+            getFriendlySourceLabel(it) {
+                binding.contactSource.text = sourceLabelText(it)
             }
         }
     }

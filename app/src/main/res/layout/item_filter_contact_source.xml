@@ -1,21 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Samsung One UI style account row: app icon, friendly name with the address underneath, and a checkbox -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/filter_contact_source_holder"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="?attr/selectableItemBackground"
-    android:paddingStart="@dimen/normal_margin"
+    android:gravity="center_vertical"
+    android:minHeight="64dp"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/activity_margin"
     android:paddingTop="@dimen/small_margin"
     android:paddingEnd="@dimen/normal_margin"
     android:paddingBottom="@dimen/small_margin">
 
+    <ImageView
+        android:id="@+id/filter_contact_source_icon"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:contentDescription="@null"
+        android:padding="6dp" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/activity_margin"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <org.fossify.commons.views.MyTextView
+            android:id="@+id/filter_contact_source_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textSize="@dimen/bigger_text_size"
+            tools:text="Google" />
+
+        <org.fossify.commons.views.MyTextView
+            android:id="@+id/filter_contact_source_detail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:alpha="0.6"
+            android:ellipsize="middle"
+            android:maxLines="1"
+            android:textSize="@dimen/normal_text_size"
+            tools:text="someone@gmail.com · 120 contacts" />
+    </LinearLayout>
+
     <org.fossify.commons.views.MyAppCompatCheckbox
         android:id="@+id/filter_contact_source_checkbox"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="@dimen/medium_margin"
         android:background="@null"
         android:clickable="false"
-        android:paddingStart="@dimen/small_margin" />
+        android:focusable="false" />
 
-</RelativeLayout>
+</LinearLayout>

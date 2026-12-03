@@ -8,6 +8,7 @@ import org.fossify.commons.helpers.ContactsHelper
 import org.fossify.commons.helpers.SMT_PRIVATE
 import org.fossify.commons.models.contacts.Contact
 import org.fossify.commons.models.contacts.ContactSource
+import org.fossify.contacts.R
 import org.fossify.contacts.activities.SimpleActivity
 import org.fossify.contacts.adapters.FilterContactSourcesAdapter
 import org.fossify.contacts.databinding.DialogFilterContactSourcesBinding
@@ -62,7 +63,7 @@ class FilterContactSourcesDialog(val activity: SimpleActivity, private val callb
                     .setPositiveButton(org.fossify.commons.R.string.ok) { dialogInterface, i -> confirmContactSources() }
                     .setNegativeButton(org.fossify.commons.R.string.cancel, null)
                     .apply {
-                        activity.setupDialogStuff(binding.root, this) { alertDialog ->
+                        activity.setupDialogStuff(binding.root, this, R.string.one_ui_contacts_to_display) { alertDialog ->
                             dialog = alertDialog
                         }
                     }

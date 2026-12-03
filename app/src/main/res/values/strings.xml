@@ -129,4 +129,12 @@
     <string name="one_ui_share">Share</string>
     <string name="one_ui_cancel">Cancel</string>
     <string name="one_ui_save">Save</string>
+    <string name="one_ui_saving_to">Saving to %s</string>
+    <string name="one_ui_default_account">Default account for new contacts</string>
+    <string name="one_ui_last_used_account">The last account used</string>
+    <string name="one_ui_contacts_to_display">Contacts to display</string>
+    <plurals name="one_ui_contact_count">
+        <item quantity="one">%d contact</item>
+        <item quantity="other">%d contacts</item>
+    </plurals>
 </resources>

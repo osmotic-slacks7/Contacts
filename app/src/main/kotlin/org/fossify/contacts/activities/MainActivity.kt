@@ -40,6 +40,7 @@ import org.fossify.contacts.fragments.ContactsFragment
 import org.fossify.contacts.fragments.FavoritesFragment
 import org.fossify.contacts.fragments.GroupsFragment
 import org.fossify.contacts.fragments.MyViewPagerFragment
+import org.fossify.contacts.extensions.preselectGoogleDefaultSourceOnce
 import org.fossify.contacts.helpers.ALL_TABS_MASK
 import org.fossify.contacts.helpers.tabsList
 import org.fossify.contacts.interfaces.RefreshContactsListener
@@ -135,6 +136,10 @@ class MainActivity : SimpleActivity(), RefreshContactsListener {
             getAllFragments().forEach {
                 it?.fontSizeChanged()
             }
+        }
+
+        if (hasContactPermissions()) {
+            preselectGoogleDefaultSourceOnce()
         }
 
         if (werePermissionsHandled && !isFirstResume) {

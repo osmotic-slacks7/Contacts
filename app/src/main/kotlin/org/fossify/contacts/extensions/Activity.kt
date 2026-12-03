@@ -46,23 +46,23 @@ fun SimpleActivity.startCallIntent(recipient: String) {
     }
 }
 
-fun SimpleActivity.showContactSourcePicker(currentSource: String, callback: (newSource: String) -> Unit) {
+/** Samsung One UI style account picker: one entry per account with a friendly name, like "Google · someone@gmail.com". */
+fun SimpleActivity.showContactSourcePicker(currentSource: String, titleId: Int = 0, callback: (newSource: String) -> Unit) {
     ContactsHelper(this).getSaveableContactSources { sources ->
+        val groups = groupContactSources(sources)
         val items = ArrayList<RadioItem>()
-        var sourceNames = sources.map { it.name }
-        var currentSourceIndex = sourceNames.indexOfFirst { it == currentSource }
-        sourceNames = sources.map { it.publicName }
-
-        sourceNames.forEachIndexed { index, account ->
-            items.add(RadioItem(index, account))
-            if (currentSource == SMT_PRIVATE && account == getString(R.string.phone_storage_hidden)) {
-                currentSourceIndex = index
+        var currentIndex = -1
+        groups.forEachIndexed { index, group ->
+            val source = group.first()
+            items.add(RadioItem(index, getSourceLabel(source)))
+            if (source.name == currentSource) {
+                currentIndex = index
             }
         }
 
         runOnUiThread {
-            RadioGroupDialog(this, items, currentSourceIndex) {
-                callback(sources[it as Int].name)
+            RadioGroupDialog(this, items, currentIndex, titleId) {
+                callback(groups[it as Int].first().name)
             }
         }
     }
