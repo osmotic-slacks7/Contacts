@@ -32,6 +32,20 @@ private val knownSourceNames = mapOf(
     "com.android.exchange" to "Exchange",
     "com.samsung.android.exchange" to "Exchange",
     "com.google.android.gm.exchange" to "Exchange",
+    "com.whatsapp.w4b" to "WhatsApp Business",
+    "org.telegram.messenger.web" to "Telegram",
+    "org.telegram.plus" to "Telegram Plus",
+    "org.thunderdog.challegram" to "Telegram X",
+    "com.facebook.orca" to "Messenger",
+    "com.facebook.auth.login" to "Facebook",
+    "com.skype.raider" to "Skype",
+    "com.skype.contacts.sync" to "Skype",
+    "com.microsoft.teams" to "Teams",
+    "com.linkedin.android" to "LinkedIn",
+    "jp.naver.line.android.contact" to "LINE",
+    "com.discord" to "Discord",
+    "im.vector.app" to "Element",
+    "org.briarproject.briar.android" to "Briar",
 )
 
 /** Sorting weight: Google first, then other synced accounts, then the phone and SIM cards, then the app's own storage. */
@@ -56,15 +70,40 @@ fun Context.getFriendlySourceName(source: ContactSource): String {
     knownSourceNames[source.type]?.let { return it }
 
     // otherwise use the name the app that owns the account gives itself
-    val authenticator = getAuthenticator(source.type)
-    if (authenticator != null && authenticator.labelId != 0) {
-        try {
-            val label = packageManager.getResourcesForApplication(authenticator.packageName).getString(authenticator.labelId)
-            if (label.isNotBlank()) return label
-        } catch (ignored: Exception) {
+    getAppLabelForType(source.type)?.let { return it }
+
+    // a name we can't place: show the account type so it can be recognised, e.g. "org.example.app"
+    return source.type.ifEmpty { source.publicName.ifEmpty { source.name } }
+}
+
+/** Name of the app behind an account type: its account label, else the app's own name. Null when Android can't tell. */
+private fun Context.getAppLabelForType(type: String): String? {
+    val authenticator = getAuthenticator(type)
+    if (authenticator != null) {
+        if (authenticator.labelId != 0) {
+            try {
+                val label = packageManager.getResourcesForApplication(authenticator.packageName).getString(authenticator.labelId)
+                if (label.isNotBlank()) return label
+            } catch (ignored: Exception) {
+            }
         }
+        getAppName(authenticator.packageName)?.let { return it }
     }
-    return source.publicName.ifEmpty { source.name }
+
+    // many apps use their package name as the account type, sometimes with a suffix
+    var candidate = type
+    while (candidate.contains('.')) {
+        getAppName(candidate)?.let { return it }
+        candidate = candidate.substringBeforeLast('.')
+    }
+    return null
+}
+
+private fun Context.getAppName(packageName: String): String? = try {
+    val info = packageManager.getApplicationInfo(packageName, 0)
+    packageManager.getApplicationLabel(info).toString().takeIf { it.isNotBlank() }
+} catch (e: Exception) {
+    null
 }
 
 /** The account address under the name, like "someone@gmail.com". Empty for internal names that mean nothing to people. */
@@ -77,7 +116,11 @@ fun getSourceDetail(source: ContactSource): String {
 
 /** The owning app's icon, if Android has one for this account type. */
 fun Context.getSourceIcon(source: ContactSource): Drawable? {
-    val authenticator = getAuthenticator(source.type) ?: return null
+    val authenticator = getAuthenticator(source.type) ?: return try {
+        packageManager.getApplicationIcon(source.type)
+    } catch (e: Exception) {
+        null
+    }
     val iconId = if (authenticator.smallIconId != 0) authenticator.smallIconId else authenticator.iconId
     if (iconId == 0) return null
     return try {
@@ -103,7 +146,7 @@ fun groupContactSources(sources: List<ContactSource>): List<List<ContactSource>>
 fun Context.getSourceLabel(source: ContactSource): String {
     val detail = getSourceDetail(source)
     val name = getFriendlySourceName(source)
-    return if (detail.isEmpty()) name else "$name · $detail"
+    return if (detail.isEmpty() || detail == name) name else "$name · $detail"
 }
 
 /** Friendly label for a contact's stored source name, looked up on a background thread. */
