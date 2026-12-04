@@ -142,6 +142,7 @@ import org.fossify.contacts.helpers.ADD_NEW_CONTACT_NUMBER
 import org.fossify.contacts.helpers.IS_FROM_SIMPLE_CONTACTS
 import org.fossify.contacts.helpers.KEY_EMAIL
 import org.fossify.contacts.helpers.KEY_NAME
+import org.fossify.contacts.helpers.insertContactIntoAccount
 import java.util.LinkedList
 import java.util.Locale
 
@@ -1579,7 +1580,7 @@ class EditContactActivity : ContactActivity() {
             toast(R.string.inserting)
         }
 
-        if (ContactsHelper(this@EditContactActivity).insertContact(contact!!)) {
+        if (insertContactIntoAccount(contact!!)) {
             if (deleteCurrentContact) {
                 contact!!.source = originalContactSource
                 ContactsHelper(this).deleteContact(contact!!, false) {
