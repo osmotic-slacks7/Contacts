@@ -110,4 +110,31 @@
         Haven't found some strings? There's more at
         https://github.com/FossifyOrg/Commons/tree/master/commons/src/main/res
     -->
+    <string name="contact_info">Contact info</string>
+    <string name="create_contact">Create contact</string>
+    <string name="one_ui_favourites">Favourites</string>
+    <string name="one_ui_my_profile">My profile</string>
+    <string name="one_ui_set_up_profile">Set up my profile</string>
+    <string name="one_ui_choose_profile">Choose your own contact</string>
+    <string name="one_ui_no_profile_app">No app found to open your profile</string>
+    <string name="one_ui_add_phone">Add phone number</string>
+    <string name="one_ui_add_email">Add email</string>
+    <string name="one_ui_add_address">Add address</string>
+    <string name="one_ui_add_im">Add messenger</string>
+    <string name="one_ui_add_date">Add important date</string>
+    <string name="one_ui_add_website">Add website</string>
+    <string name="one_ui_add_group">Add to group</string>
+    <string name="one_ui_favourite">Favourite</string>
+    <string name="one_ui_edit">Edit</string>
+    <string name="one_ui_share">Share</string>
+    <string name="one_ui_cancel">Cancel</string>
+    <string name="one_ui_save">Save</string>
+    <string name="one_ui_saving_to">Saving to %s</string>
+    <string name="one_ui_default_account">Default account for new contacts</string>
+    <string name="one_ui_last_used_account">The last account used</string>
+    <string name="one_ui_contacts_to_display">Contacts to display</string>
+    <plurals name="one_ui_contact_count">
+        <item quantity="one">%d contact</item>
+        <item quantity="other">%d contacts</item>
+    </plurals>
 </resources>

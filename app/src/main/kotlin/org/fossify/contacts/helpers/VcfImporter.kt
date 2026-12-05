@@ -282,7 +282,7 @@ class VcfImporter(val activity: SimpleActivity) {
                     contact.mimetype = CommonDataKinds.Organization.CONTENT_ITEM_TYPE
                 }
 
-                if (ContactsHelper(activity).insertContact(contact)) {
+                if (activity.insertContactIntoAccount(contact)) {
                     contactsImported++
                 }
             }

@@ -5,7 +5,9 @@ import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ContentValues
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.media.AudioManager
 import android.media.RingtoneManager
 import android.net.Uri
@@ -20,6 +22,7 @@ import android.provider.ContactsContract.CommonDataKinds.StructuredPostal
 import android.provider.ContactsContract.CommonDataKinds.Website
 import android.provider.MediaStore
 import android.telephony.PhoneNumberUtils
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.EditText
 import android.widget.ImageView
@@ -30,6 +33,9 @@ import org.fossify.commons.dialogs.ConfirmationAdvancedDialog
 import org.fossify.commons.dialogs.RadioGroupDialog
 import org.fossify.commons.dialogs.SelectAlarmSoundDialog
 import org.fossify.commons.extensions.applyColorFilter
+import org.fossify.commons.extensions.insetsController
+import org.fossify.commons.extensions.getProperBackgroundColor
+import org.fossify.commons.extensions.getContrastColor
 import org.fossify.commons.extensions.beGone
 import org.fossify.commons.extensions.beInvisible
 import org.fossify.commons.extensions.beVisible
@@ -45,6 +51,8 @@ import org.fossify.commons.extensions.getFilenameFromPath
 import org.fossify.commons.extensions.getLookupUriRawId
 import org.fossify.commons.extensions.getPhoneNumberTypeText
 import org.fossify.commons.extensions.getProperPrimaryColor
+import org.fossify.commons.extensions.adjustAlpha
+import org.fossify.commons.extensions.onTextChangeListener
 import org.fossify.commons.extensions.getProperTextColor
 import org.fossify.commons.extensions.getPublicContactSource
 import org.fossify.commons.extensions.getVisibleContactSources
@@ -125,10 +133,16 @@ import org.fossify.contacts.dialogs.SelectGroupsDialog
 import org.fossify.contacts.extensions.config
 import org.fossify.contacts.extensions.getCachePhotoUri
 import org.fossify.contacts.extensions.showContactSourcePicker
+import org.fossify.contacts.extensions.defaultContactSource
+import org.fossify.contacts.extensions.getFriendlySourceLabel
+import org.fossify.contacts.extensions.updateOutlinedFields
+import org.fossify.contacts.extensions.ToneRole
+import org.fossify.contacts.extensions.getToneColor
 import org.fossify.contacts.helpers.ADD_NEW_CONTACT_NUMBER
 import org.fossify.contacts.helpers.IS_FROM_SIMPLE_CONTACTS
 import org.fossify.contacts.helpers.KEY_EMAIL
 import org.fossify.contacts.helpers.KEY_NAME
+import org.fossify.contacts.helpers.insertContactIntoAccount
 import java.util.LinkedList
 import java.util.Locale
 
@@ -170,7 +184,8 @@ class EditContactActivity : ContactActivity() {
         }
 
         setupEdgeToEdge(
-            padBottomImeAndSystem = listOf(binding.contactScrollview)
+            padBottomImeAndSystem = listOf(binding.contactScrollview),
+            moveBottomSystem = listOf(binding.contactSaveBar),
         )
         setupMenu()
 
@@ -364,6 +379,9 @@ class EditContactActivity : ContactActivity() {
         }
 
         updateTextColors(binding.contactScrollview)
+        updateOutlinedFields(binding.contactScrollview)
+        setupSamsungEditLayout()
+
         numberViewToColor?.setTextColor(properPrimaryColor)
         emailViewToColor?.setTextColor(properPrimaryColor)
         wasActivityInitialized = true
@@ -409,6 +427,8 @@ class EditContactActivity : ContactActivity() {
                 saveContact()
                 true
             }
+            // Samsung One UI style: saving is the floating Cancel | Save bar at the bottom
+            findItem(R.id.save).isVisible = false
 
             findItem(R.id.share).setOnMenuItemClickListener {
                 shareContact(contact!!)
@@ -512,6 +532,7 @@ class EditContactActivity : ContactActivity() {
         binding.contactSurname.beVisibleIf(showFields and SHOW_SURNAME_FIELD != 0)
         binding.contactSuffix.beVisibleIf(showFields and SHOW_SUFFIX_FIELD != 0)
         binding.contactNickname.beVisibleIf(showFields and SHOW_NICKNAME_FIELD != 0)
+        applyNameMode()
 
         binding.contactSource.beVisibleIf(showFields and SHOW_CONTACT_SOURCE_FIELD != 0)
         binding.contactSourceImage.beVisibleIf(showFields and SHOW_CONTACT_SOURCE_FIELD != 0)
@@ -563,6 +584,172 @@ class EditContactActivity : ContactActivity() {
         val isRingtoneVisible = showFields and SHOW_RINGTONE_FIELD != 0
         binding.contactRingtone.beVisibleIf(isRingtoneVisible)
         binding.contactRingtoneImage.beVisibleIf(isRingtoneVisible)
+        // the outlined boxes around the fields follow the fields' visibility
+        updateOutlinedFields(binding.contactScrollview)
+        syncAddRowLabels()
+    }
+
+    private fun getAddRows() = listOf(
+        binding.contactNumbersAddNew to binding.contactNumbersAddNewLabel,
+        binding.contactEmailsAddNew to binding.contactEmailsAddNewLabel,
+        binding.contactAddressesAddNew to binding.contactAddressesAddNewLabel,
+        binding.contactImsAddNew to binding.contactImsAddNewLabel,
+        binding.contactEventsAddNew to binding.contactEventsAddNewLabel,
+        binding.contactWebsitesAddNew to binding.contactWebsitesAddNewLabel,
+        binding.contactGroupsAddNew to binding.contactGroupsAddNewLabel,
+    )
+
+    /** The "Add phone number" style labels show and hide together with their plus buttons. */
+    private fun syncAddRowLabels() {
+        getAddRows().forEach { (button, label) -> label.beVisibleIf(button.isVisible()) }
+    }
+
+    private var isSamsungLayoutSetUp = false
+
+    /**
+     * Samsung One UI style edit screen: each group of fields sits in its own white card on a grey page,
+     * "+ Add ..." rows instead of plus boxes, and a floating Cancel | Save bar instead of the check mark.
+     */
+    private fun setupSamsungEditLayout() {
+        val cardColor = getToneColor(ToneRole.CARD)
+        binding.contactHolder.cardColor = cardColor
+        binding.contactSaveBar.backgroundTintList = ColorStateList.valueOf(cardColor)
+        binding.contactSaveBarDivider.setBackgroundColor(getProperTextColor().adjustAlpha(0.25f))
+        syncAddRowLabels()
+        if (isSamsungLayoutSetUp) {
+            return
+        }
+        isSamsungLayoutSetUp = true
+
+        getAddRows().forEach { (button, label) -> label.setOnClickListener { button.performClick() } }
+
+        // space between the cards
+        val gap = resources.getDimensionPixelSize(R.dimen.one_ui_section_gap)
+        listOf(
+            binding.contactNumbersHolder, binding.contactEmailsHolder, binding.contactAddressesHolder, binding.contactImsHolder,
+            binding.contactEventsHolder, binding.contactNotesLayout, binding.contactRingtone, binding.contactOrganizationCompanyLayout,
+            binding.contactWebsitesHolder, binding.contactGroupsHolder, binding.contactSource
+        ).forEach {
+            (it.layoutParams as ViewGroup.MarginLayoutParams).topMargin += gap
+        }
+
+        binding.contactHolder.setSections(
+            listOf(
+                listOf(
+                    R.id.contact_name_image, R.id.contact_name_expand, R.id.contact_full_name_layout, R.id.contact_prefix_layout, R.id.contact_first_name_layout, R.id.contact_middle_name_layout,
+                    R.id.contact_surname_layout, R.id.contact_suffix_layout, R.id.contact_nickname_layout
+                ),
+                listOf(R.id.contact_numbers_image, R.id.contact_numbers_holder, R.id.contact_numbers_add_new),
+                listOf(R.id.contact_emails_image, R.id.contact_emails_holder, R.id.contact_emails_add_new),
+                listOf(R.id.contact_addresses_image, R.id.contact_addresses_holder, R.id.contact_addresses_add_new),
+                listOf(R.id.contact_ims_image, R.id.contact_ims_holder, R.id.contact_ims_add_new),
+                listOf(R.id.contact_events_image, R.id.contact_events_holder, R.id.contact_events_add_new),
+                listOf(R.id.contact_notes_image, R.id.contact_notes_layout),
+                listOf(R.id.contact_ringtone_image, R.id.contact_ringtone),
+                listOf(R.id.contact_organization_image, R.id.contact_organization_company_layout, R.id.contact_organization_job_position_layout),
+                listOf(R.id.contact_websites_image, R.id.contact_websites_holder, R.id.contact_websites_add_new),
+                listOf(R.id.contact_groups_image, R.id.contact_groups_holder, R.id.contact_groups_add_new),
+                listOf(R.id.contact_source_image, R.id.contact_source),
+            )
+        )
+        binding.contactHolder.requestLayout()
+
+        binding.contactSaveButton.setOnClickListener { saveContact() }
+        binding.contactCancelButton.setOnClickListener { finish() }
+        setupCollapsibleName()
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Samsung One UI style name: a single "Name" field, the chevron opens prefix / first / middle / surname / suffix
+    // ---------------------------------------------------------------------------------------------
+
+    private var isNameCollapsed = true
+    private var isSyncingName = false
+
+    private fun getNameParts() = listOf(binding.contactPrefix, binding.contactFirstName, binding.contactMiddleName, binding.contactSurname, binding.contactSuffix)
+
+    private fun setupCollapsibleName() {
+        // keep the separate name fields clear of the chevron
+        val chevronSpace = resources.getDimensionPixelSize(R.dimen.contact_actions_size) + resources.getDimensionPixelSize(org.fossify.commons.R.dimen.small_margin)
+        listOf(
+            binding.contactPrefixLayout, binding.contactFirstNameLayout, binding.contactMiddleNameLayout,
+            binding.contactSurnameLayout, binding.contactSuffixLayout
+        ).forEach {
+            (it.layoutParams as ViewGroup.MarginLayoutParams).marginEnd = chevronSpace
+        }
+
+        fillFullNameFromParts()
+        binding.contactFullName.onTextChangeListener {
+            if (!isSyncingName && isNameCollapsed) {
+                splitFullNameIntoParts(it)
+            }
+        }
+
+        binding.contactNameExpand.setOnClickListener {
+            isNameCollapsed = !isNameCollapsed
+            if (isNameCollapsed) {
+                fillFullNameFromParts()
+            }
+            setupFieldVisibility()
+        }
+    }
+
+    private fun applyNameMode() {
+        binding.contactFullName.beVisibleIf(isNameCollapsed)
+        binding.contactFullNameLayout.beVisibleIf(isNameCollapsed)
+        if (isNameCollapsed) {
+            getNameParts().forEach { it.beGone() }
+        }
+        binding.contactNameExpand.setImageResource(
+            if (isNameCollapsed) org.fossify.commons.R.drawable.ic_chevron_down_vector else org.fossify.commons.R.drawable.ic_chevron_up_vector
+        )
+        binding.contactNameExpand.applyColorFilter(getProperTextColor())
+    }
+
+    private fun fillFullNameFromParts() {
+        val fullName = listOf(binding.contactFirstName, binding.contactMiddleName, binding.contactSurname)
+            .map { it.text.toString().trim() }
+            .filter { it.isNotEmpty() }
+            .joinToString(" ")
+        isSyncingName = true
+        binding.contactFullName.setText(fullName)
+        isSyncingName = false
+    }
+
+    /** "Mary Jane Smith" -> first name "Mary Jane", surname "Smith". The middle name field is used only when it is shown. */
+    private fun splitFullNameIntoParts(fullName: String) {
+        val words = fullName.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        val useMiddleName = config.showContactFields and SHOW_MIDDLE_NAME_FIELD != 0
+        val first: String
+        val middle: String
+        val surname: String
+        when {
+            words.isEmpty() -> {
+                first = ""; middle = ""; surname = ""
+            }
+
+            words.size == 1 -> {
+                first = words[0]; middle = ""; surname = ""
+            }
+
+            useMiddleName && words.size >= 3 -> {
+                first = words.first()
+                middle = words.subList(1, words.size - 1).joinToString(" ")
+                surname = words.last()
+            }
+
+            else -> {
+                first = words.dropLast(1).joinToString(" ")
+                middle = ""
+                surname = words.last()
+            }
+        }
+
+        isSyncingName = true
+        binding.contactFirstName.setText(first)
+        binding.contactMiddleName.setText(middle)
+        binding.contactSurname.setText(surname)
+        isSyncingName = false
     }
 
     private fun setupEditContact() {
@@ -892,16 +1079,25 @@ class EditContactActivity : ContactActivity() {
 
     private fun setupContactSource() {
         originalContactSource = contact!!.source
-        getPublicContactSource(contact!!.source) {
-            binding.contactSource.text = if (it == "") getString(R.string.phone_storage) else it
+        getFriendlySourceLabel(contact!!.source) {
+            binding.contactSource.text = sourceLabelText(it)
         }
     }
 
+    /** Says where the contact is kept, e.g. "Saving to Google · someone@gmail.com" for a new contact. */
+    private fun sourceLabelText(label: String) = if (contact?.id == 0) getString(R.string.one_ui_saving_to, label) else label
+
     private fun setupNewContact() {
-        originalContactSource = if (hasContactPermissions()) config.lastUsedContactSource else SMT_PRIVATE
+        // the account chosen in Settings > Default account for new contacts wins, otherwise the last one used
+        val defaultSource = defaultContactSource
+        originalContactSource = when {
+            !hasContactPermissions() -> SMT_PRIVATE
+            defaultSource.isNotEmpty() -> defaultSource
+            else -> config.lastUsedContactSource
+        }
         contact = getEmptyContact()
-        getPublicContactSource(contact!!.source) {
-            binding.contactSource.text = if (it == "") getString(R.string.phone_storage) else it
+        getFriendlySourceLabel(contact!!.source) {
+            binding.contactSource.text = sourceLabelText(it)
         }
 
         // if the last used contact source is not available anymore, use the first available one. Could happen at ejecting SIM card
@@ -910,8 +1106,8 @@ class EditContactActivity : ContactActivity() {
             if (!sourceNames.contains(originalContactSource)) {
                 originalContactSource = sourceNames.first()
                 contact?.source = originalContactSource
-                getPublicContactSource(contact!!.source) {
-                    binding.contactSource.text = if (it == "") getString(R.string.phone_storage) else it
+                getFriendlySourceLabel(contact!!.source) {
+                    binding.contactSource.text = sourceLabelText(it)
                 }
             }
         }
@@ -1160,8 +1356,8 @@ class EditContactActivity : ContactActivity() {
     private fun showSelectContactSourceDialog() {
         showContactSourcePicker(contact!!.source) {
             contact!!.source = if (it == getString(R.string.phone_storage_hidden)) SMT_PRIVATE else it
-            getPublicContactSource(it) {
-                binding.contactSource.text = if (it == "") getString(R.string.phone_storage) else it
+            getFriendlySourceLabel(it) {
+                binding.contactSource.text = sourceLabelText(it)
             }
         }
     }
@@ -1384,7 +1580,7 @@ class EditContactActivity : ContactActivity() {
             toast(R.string.inserting)
         }
 
-        if (ContactsHelper(this@EditContactActivity).insertContact(contact!!)) {
+        if (insertContactIntoAccount(contact!!)) {
             if (deleteCurrentContact) {
                 contact!!.source = originalContactSource
                 ContactsHelper(this).deleteContact(contact!!, false) {
@@ -1486,6 +1682,7 @@ class EditContactActivity : ContactActivity() {
     private fun addNewPhoneNumberField() {
         val numberHolder = ItemEditPhoneNumberBinding.inflate(layoutInflater, binding.contactNumbersHolder, false)
         updateTextColors(numberHolder.root)
+        updateOutlinedFields(numberHolder.root)
         setupPhoneNumberTypePicker(numberHolder.contactNumberType, DEFAULT_PHONE_NUMBER_TYPE, "")
         binding.contactNumbersHolder.addView(numberHolder.root)
         binding.contactNumbersHolder.onGlobalLayout {
@@ -1499,6 +1696,7 @@ class EditContactActivity : ContactActivity() {
     private fun addNewEmailField() {
         val emailHolder = ItemEditEmailBinding.inflate(layoutInflater, binding.contactEmailsHolder, false)
         updateTextColors(emailHolder.root)
+        updateOutlinedFields(emailHolder.root)
         setupEmailTypePicker(emailHolder.contactEmailType, DEFAULT_EMAIL_TYPE, "")
         binding.contactEmailsHolder.addView(emailHolder.root)
         binding.contactEmailsHolder.onGlobalLayout {
@@ -1512,6 +1710,7 @@ class EditContactActivity : ContactActivity() {
             val structutedAddressHolder = ItemEditStructuredAddressBinding.inflate(layoutInflater,
                 binding.contactAddressesHolder, false)
             updateTextColors(structutedAddressHolder.root)
+            updateOutlinedFields(structutedAddressHolder.root)
             setupAddressTypePicker(structutedAddressHolder.contactStructuredAddressType, DEFAULT_ADDRESS_TYPE, "")
             binding.contactAddressesHolder.addView(structutedAddressHolder.root)
             binding.contactAddressesHolder.onGlobalLayout {
@@ -1521,6 +1720,7 @@ class EditContactActivity : ContactActivity() {
         } else {
             val addressHolder = ItemEditAddressBinding.inflate(layoutInflater, binding.contactAddressesHolder, false)
             updateTextColors(addressHolder.root)
+            updateOutlinedFields(addressHolder.root)
             setupAddressTypePicker(addressHolder.contactAddressType, DEFAULT_ADDRESS_TYPE, "")
             binding.contactAddressesHolder.addView(addressHolder.root)
             binding.contactAddressesHolder.onGlobalLayout {
@@ -1533,6 +1733,7 @@ class EditContactActivity : ContactActivity() {
     private fun addNewIMField() {
         val IMHolder = ItemEditImBinding.inflate(layoutInflater, binding.contactImsHolder, false)
         updateTextColors(IMHolder.root)
+        updateOutlinedFields(IMHolder.root)
         setupIMTypePicker(IMHolder.contactImType, DEFAULT_IM_TYPE, "")
         binding.contactImsHolder.addView(IMHolder.root)
         binding.contactImsHolder.onGlobalLayout {
@@ -1541,9 +1742,31 @@ class EditContactActivity : ContactActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        applyTopBarStyle()
+    }
+
+    /** Google Contacts style: plain toolbar with text-colored icons, tonal camera badge on the round photo. */
+    private fun applyTopBarStyle() {
+        // Samsung One UI style: grey page behind the white field cards
+        val backgroundColor = getToneColor(ToneRole.PAGE)
+        val iconColor = getProperTextColor()
+        binding.contactWrapper.setBackgroundColor(backgroundColor)
+        binding.contactAppbar.setBackgroundColor(backgroundColor)
+        window.insetsController().isAppearanceLightStatusBars = backgroundColor.getContrastColor() != Color.WHITE
+        binding.contactToolbar.navigationIcon?.setTint(iconColor)
+        binding.contactToolbar.overflowIcon?.setTint(iconColor)
+        updateMenuItemColors(binding.contactToolbar.menu, baseColor = backgroundColor)
+        binding.contactToggleFavorite.applyColorFilter(iconColor)
+        binding.contactChangePhoto.backgroundTintList = ColorStateList.valueOf(getToneColor(ToneRole.SECONDARY_CONTAINER))
+        binding.contactChangePhoto.applyColorFilter(getToneColor(ToneRole.ON_SECONDARY_CONTAINER))
+    }
+
     private fun addNewEventField() {
         val eventHolder = ItemEventBinding.inflate(layoutInflater, binding.contactEventsHolder, false)
         updateTextColors(eventHolder.root)
+        updateOutlinedFields(eventHolder.root)
         setupEventTypePicker(eventHolder)
         binding.contactEventsHolder.addView(eventHolder.root)
     }
@@ -1561,6 +1784,7 @@ class EditContactActivity : ContactActivity() {
     private fun addNewWebsiteField() {
         val websitesHolder = ItemEditWebsiteBinding.inflate(layoutInflater, binding.contactWebsitesHolder, false)
         updateTextColors(websitesHolder.root)
+        updateOutlinedFields(websitesHolder.root)
         binding.contactWebsitesHolder.addView(websitesHolder.root)
         binding.contactWebsitesHolder.onGlobalLayout {
             websitesHolder.contactWebsite.requestFocus()

@@ -60,6 +60,7 @@ class SettingsActivity : SimpleActivity() {
         setupShowPrivateContacts()
         setupOnContactClick()
         setupDefaultTab()
+        setupDefaultAccount()
         setupEnableAutomaticBackups()
         setupManageAutomaticBackups()
         setupExportContacts()
@@ -109,6 +110,32 @@ class SettingsActivity : SimpleActivity() {
             RadioGroupDialog(this@SettingsActivity, items, config.defaultTab) {
                 config.defaultTab = it as Int
                 binding.settingsDefaultTab.text = getDefaultTabText()
+            }
+        }
+    }
+
+    /** Which account new contacts are saved to, e.g. Google now and a DAVx⁵ / CardDAV account after leaving Google. */
+    private fun setupDefaultAccount() {
+        val holder = binding.settingsDefaultAccountHolder
+        if (!hasContactPermissions()) {
+            holder.beGone()
+            return
+        }
+
+        fun showCurrent() {
+            val current = defaultContactSource
+            if (current.isEmpty()) {
+                binding.settingsDefaultAccount.text = getString(R.string.one_ui_last_used_account)
+            } else {
+                getFriendlySourceLabel(current) { binding.settingsDefaultAccount.text = it }
+            }
+        }
+
+        showCurrent()
+        holder.setOnClickListener {
+            showContactSourcePicker(defaultContactSource, R.string.one_ui_default_account) {
+                defaultContactSource = it
+                showCurrent()
             }
         }
     }
